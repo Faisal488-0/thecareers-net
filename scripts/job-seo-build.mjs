@@ -96,6 +96,9 @@ export async function buildJobSeo(){
   const sitemapPath=join(process.cwd(),'sitemap.xml');
   let sitemap=await readFile(sitemapPath,'utf8');
   if(!/<\/urlset>\s*$/i.test(sitemap))throw new Error('Expected urlset sitemap');
+  // Idempotent: drop job entries from an earlier run (the built output is also committed so the
+  // branch-based Pages build serves complete pages when the Actions deploy cannot run).
+  sitemap=sitemap.replace(/\n?[ \t]*<url><loc>https:\/\/thecareers\.net\/jobs\/[^<]*<\/loc>(?:<lastmod>[^<]*<\/lastmod>)?<\/url>/g,'');
   const additions=eligibleRows.map(j=>'  <url><loc>'+esc(canonical(j))+'</loc><lastmod>'+esc(lastmod(j))+'</lastmod></url>').join('\n');
   sitemap=sitemap.replace(/\s*<\/urlset>\s*$/i,'\n'+additions+'\n</urlset>\n');
   await writeFile(sitemapPath,sitemap,'utf8');
