@@ -66,7 +66,10 @@ for (const file of await walk(root)) {
     html = insertBeforeHeadEnd(html, `<script type="application/ld+json">${schema}</script>`)
   }
   if (!/<h1\b/i.test(html) && !/name=["']robots["'][^>]+noindex/i.test(html)) {
-    const safeTitle = title.replace(/[<&]/g, '')
+    // Escape (never strip) markup characters: stripping turned "Kuwait & GCC" into "Kuwait  GCC" in the live H1.
+    // The H1 names the page; the " | TheCareers ..." brand suffix belongs in <title> only.
+    const safeTitle = title.split(' | ')[0].trim()
+      .replace(/&(?!(?:amp|lt|gt|quot|#\d+|#x[0-9a-f]+);)/gi, '&amp;').replace(/</g, '&lt;')
     html = html.replace(/<body([^>]*)>/i, `<body$1>\n<h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">${safeTitle}</h1>`)
   }
 
